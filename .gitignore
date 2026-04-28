@@ -52,3 +52,11 @@ prompt
 server.log
 # Skills directory
 /skills/
+
+# Database & uploads
+db/*.db
+uploads/
+download/output_*
+
+# Z scripts
+.zscripts/
