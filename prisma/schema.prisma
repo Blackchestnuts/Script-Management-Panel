@@ -1,0 +1,41 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Script {
+  id          String   @id @default(cuid())
+  name        String
+  description String
+  category    String   // e.g. "数据处理", "文件操作", "网络工具", "系统管理"
+  language    String   @default("python") // python, shell, nodejs, etc.
+  code        String   // the script source code
+  filePath    String?  // optional: path to actual script file on disk
+  tags        String   // comma-separated tags
+  parameters  String   // JSON string: [{name, type, default, required, description, options}]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  executions  Execution[]
+}
+
+model Execution {
+  id           String   @id @default(cuid())
+  scriptId     String
+  script       Script   @relation(fields: [scriptId], references: [id], onDelete: Cascade)
+  parameters   String   // JSON: the actual parameters used
+  status       String   @default("pending") // pending, running, success, error
+  output       String   // execution output (stdout)
+  error        String?  // execution error (stderr)
+  exitCode     Int?
+  duration     Int?     // milliseconds
+  inputFile    String?  // path to uploaded input file
+  outputFile   String?  // path to output file
+  createdAt    DateTime @default(now())
+}
